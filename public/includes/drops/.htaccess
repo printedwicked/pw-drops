@@ -1,0 +1,11 @@
+# /includes/drops/ — shared PHP for every app under /drops/.
+# --------------------------------------------------------
+# The parent /includes/.htaccess already denies this whole tree, and `require`
+# reads off the filesystem where .htaccess has no say, so nothing here loses
+# anything by being unreachable over HTTP.
+#
+# This file is the belt to that braces. The deny that matters lives one level
+# up, in a file shared by every fragment on the site; a well-meant edit there
+# one day should not be able to put the payment provider call and the PDO bootstrap on the
+# open web. Two independent denies, and either one is enough.
+Require all denied

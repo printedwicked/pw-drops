@@ -1,0 +1,86 @@
+# Stick Auction — Apache hardening for shared hosting.
+
+# Never serve configuration, the schema, notes, or exported records, whatever
+# they get renamed to.
+#
+# Operational exports (.csv, logs, backups) have no business in a web root at
+# all; the folder refuses to serve one either way.
+<FilesMatch "^(config.*\.php|drawer\.php|.*\.sql|.*\.md|.*\.csv|.*\.log|.*\.bak|.*\.zip)$">
+    Require all denied
+</FilesMatch>
+
+# No directory listings.
+Options -Indexes
+
+# The operator's page. PHP checks Basic auth before it renders anything, but a
+# shared cache that never sees PHP still must not hold a copy, and no crawler
+# should ever list the URL.
+<Files "admin.php">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store, private"
+        Header set X-Robots-Tag "noindex, nofollow"
+    </IfModule>
+</Files>
+
+# Security headers for everything served from here.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Long cache on the drawn assets, which are all code rather than images.
+# Lot photographs are cached hard too — every URL the API hands out carries the
+# file's mtime, so a replaced photograph arrives under a new query string rather
+# than waiting out someone's cache.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+</IfModule>
+
+# Uploads are images, never programs. api.php drops a matching .htaccess into
+# /lot as well; this is the belt to that folder's braces, and survives the
+# folder being recreated by hand.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # -----------------------------------------------------------------------
+    # HAND THE AUTHORIZATION HEADER TO PHP. Under FastCGI — common on shared
+    # hosting — Apache consumes the header itself and never populates
+    # PHP_AUTH_USER, so admin.php's Basic auth would challenge forever no
+    # matter what password was typed. This copies it into the environment,
+    # where PHP sees it as HTTP_AUTHORIZATION (or REDIRECT_HTTP_AUTHORIZATION
+    # after an internal redirect; admin.php reads both).
+    #
+    # Symptom if this line is lost: the admin password box reappears every
+    # time, with correct credentials, and no error anywhere.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # -----------------------------------------------------------------------
+    # FORCE HTTPS. A COPY, and it has to be - this directory turns on its own
+    # RewriteEngine, and mod_rewrite REPLACES inherited rules rather than
+    # adding to them, so a block in the site root does not reach here.
+    #
+    # All three conditions must agree before anything is redirected. %{HTTPS}
+    # alone is only trustworthy when Apache terminates TLS itself; on shared
+    # hosting the certificate usually sits on a load balancer in front and the
+    # request arrives over plain HTTP with the real scheme in a header, so
+    # %{HTTPS} reads "off" on a secure request and a single-condition rule
+    # loops forever. If any one of the three knows better, nothing fires.
+    #
+    # 302 until it is confirmed working, then 301. A cached 301 loop cannot be
+    # fixed by uploading a correction.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP:X-Forwarded-SSL} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+
+    RewriteRule ^shot/.*\.(?i:php[0-9]?|phtml|phar|cgi|pl)$ - [F,L]
+</IfModule>

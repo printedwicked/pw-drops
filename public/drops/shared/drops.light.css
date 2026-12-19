@@ -1,0 +1,93 @@
+/* =========================================================================
+   PW Drops - LIGHT THEME companion for drops/shared/drops.css.
+   The light rules all five drops/<app>/styles.light.css companions had in
+   edited). Each app's styles.light.css still holds that app's own.
+   make-light.py does not know this file yet: to regenerate it, add
+     ('drops/shared/drops.light.css', ['drops/shared/drops.css']),
+   to SITE in tools/make-light.py. Everything is scoped under
+   html[data-theme="light"], so this file does nothing in dark mode.
+   ========================================================================= */
+
+html[data-theme="light"]{--void:#efeadf;--void-2:#e9e4da;--void-3:#e0dbd1;--brass:#826627;--bone:#1a1712;--bone-2:#4a4740;--on-bone:#e8e3d8;--brass-bright:#644d11;--rose:#842a3b;--mint:#30775f;--line:rgba(26,23,18,0.16)}
+html[data-theme="light"] body{background:radial-gradient(1200px 600px at 78% -10%, rgba(130,102,39,0.13), transparent 62%),
+    radial-gradient(900px 500px at 5% 105%, rgba(130,102,39,0.06), transparent 60%),
+    var(--void);color:var(--bone)}
+html[data-theme="light"] .skip{background:var(--bone);color:var(--void)}
+html[data-theme="light"] .masthead{border-bottom:1px solid var(--line)}
+html[data-theme="light"] .eyebrow{color:var(--brass-bright)}
+html[data-theme="light"] .dot{background:currentColor}
+html[data-theme="light"] .wordmark{color:var(--bone)}
+html[data-theme="light"] .standfirst{color:var(--bone)}
+html[data-theme="light"] .masthead__note{color:rgba(26,23,18,0.899)}
+html[data-theme="light"] .meter{border-bottom:1px solid var(--line)}
+html[data-theme="light"] .meter__figures strong{color:var(--brass-bright)}
+html[data-theme="light"] .meter__figures span{color:rgba(26,23,18,0.87)}
+html[data-theme="light"] .meter__track{background:var(--void-2);border:1px solid var(--line)}
+html[data-theme="light"] .meter__fill{background:repeating-linear-gradient(135deg,var(--brass-bright) 0 9px,#d1b373 9px 18px)}
+html[data-theme="light"] .meter__status{color:rgba(26,23,18,0.797)}
+html[data-theme="light"] .section-head{color:var(--bone)}
+html[data-theme="light"] .builder{background:var(--void-2);border:1px solid var(--line)}
+html[data-theme="light"] #preview{background:var(--bone);box-shadow:0 6px 0 -2px rgba(60,45,25,0.122)}
+html[data-theme="light"] .opt{border:none}
+html[data-theme="light"] .opt legend{color:rgba(26,23,18,0.87)}
+html[data-theme="light"] .opt__row::-webkit-scrollbar-track{background:rgba(26,23,18,0.07)}
+html[data-theme="light"] .opt__row::-webkit-scrollbar-thumb{background:rgba(100,77,17,0.55)}
+html[data-theme="light"] .opt__row::-webkit-scrollbar-thumb:hover{background:var(--brass-bright)}
+@supports not selector(::-webkit-scrollbar){
+html[data-theme="light"] .opt__row{scrollbar-color:rgba(100,77,17,0.55) rgba(26,23,18,0.07)}
+}
+html[data-theme="light"] .opt__tagline{color:var(--brass-bright)}
+html[data-theme="light"] .swatch{border:2px solid rgba(26,23,18,0.25);background:transparent}
+html[data-theme="light"] .item-btn{background:transparent;border:2px solid rgba(26,23,18,0.25);color:#1a1712}
+html[data-theme="light"] .step{border-top:1px solid var(--line)}
+html[data-theme="light"] .step__n{border:2px solid var(--line);color:rgba(26,23,18,0.87)}
+html[data-theme="light"] .step.is-active .step__n{border-color:var(--brass-bright);color:var(--brass-bright)}
+html[data-theme="light"] .step.is-done .step__n{border-color:var(--mint);color:var(--mint)}
+html[data-theme="light"] .step__note{color:rgba(26,23,18,0.87)}
+html[data-theme="light"] .step__note strong{color:var(--bone)}
+html[data-theme="light"] .step__picked{color:var(--mint)}
+html[data-theme="light"] .step__sum{color:var(--brass-bright)}
+html[data-theme="light"] .field span{color:rgba(26,23,18,0.87)}
+html[data-theme="light"] .field input{background:var(--void-2);border:1px solid var(--line);color:var(--bone)}
+html[data-theme="light"] .field input::placeholder{color:rgba(26,23,18,0.464)}
+html[data-theme="light"] .field input:focus{border-color:var(--brass-bright)}
+html[data-theme="light"] .claim__hint{color:rgba(26,23,18,0.87)}
+html[data-theme="light"] .pool{border:1px solid var(--line)}
+html[data-theme="light"] .pool__label{color:rgba(26,23,18,0.87)}
+html[data-theme="light"] .pool__count{color:var(--brass-bright)}
+html[data-theme="light"] .pool__all{background:none;border:none;color:rgba(26,23,18,0.797)}
+html[data-theme="light"] .pool__btn{background:transparent;border:2px solid rgba(26,23,18,0.2);color:rgba(26,23,18,0.652)}
+html[data-theme="light"] .pool__note{color:rgba(26,23,18,0.652)}
+html[data-theme="light"] .solid-btn{border:none;background:var(--brass-bright);color:#e5e0d6}
+html[data-theme="light"] .roster__item{border-top:1px solid var(--line)}
+html[data-theme="light"] .roster__odds{color:var(--brass-bright)}
+html[data-theme="light"] .roster__bar{background:var(--void-2)}
+html[data-theme="light"] .roster__bar i{background:var(--brass)}
+html[data-theme="light"] .roster__stakes{color:rgba(26,23,18,0.725)}
+html[data-theme="light"] .ledger__table th{color:rgba(26,23,18,0.725);border-bottom:1px solid var(--line)}
+html[data-theme="light"] .ledger__table td{border-bottom:1px solid rgba(26,23,18,0.08)}
+html[data-theme="light"] .ledger__win{color:var(--mint)}
+html[data-theme="light"] .ledger__proof{color:rgba(26,23,18,0.652)}
+html[data-theme="light"] .ledger__hash b{color:rgba(26,23,18,0.551)}
+html[data-theme="light"] .ledger__losers{color:rgba(26,23,18,0.609)}
+html[data-theme="light"] .footer__label{color:var(--bone)}
+html[data-theme="light"] .footer__call{color:var(--rose)}
+html[data-theme="light"] .drawer{background:rgba(239,234,223,0.7)}
+html[data-theme="light"] .drawer__panel{background:var(--void-2);border-left:1px solid var(--line)}
+html[data-theme="light"] .drawer__block{border:1px solid var(--line);background:rgba(26,23,18,0.015)}
+html[data-theme="light"] .drawer__block h3{color:var(--brass-bright)}
+html[data-theme="light"] .drawer__warn,
+html[data-theme="light"] .drawer__note{color:rgba(26,23,18,0.725)}
+html[data-theme="light"] .drawer__note code{color:var(--brass-bright)}
+html[data-theme="light"] .kv{color:#1a1712}
+html[data-theme="light"] .kv div{border-bottom:1px solid rgba(26,23,18,0.08)}
+html[data-theme="light"] .kv--muted{color:rgba(26,23,18,0.609)}
+html[data-theme="light"] .toast{background:var(--bone);color:var(--on-bone);box-shadow:0 10px 0 -4px rgba(60,45,25,0.14)}
+
+
+/* ===================== hand-tuned ===================== */
+/* The masthead note carries an inline style="color:#fff" on its "footer"
+   link, which no stylesheet can reach without !important. */
+html[data-theme="light"] a[style*="color:#fff"] { color: var(--brass) !important; }
+
+/* ===================== hand-tuned ===================== */

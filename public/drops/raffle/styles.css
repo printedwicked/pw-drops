@@ -1,0 +1,692 @@
+/* Ticket Wall — perforated cloakroom stubs pinned to an indigo board,
+   with a deliberately low-fi scuffle for the draw
+
+   The palette, type scale and the controls every drops app shares live in
+   /drops/shared/drops.css, which index.php loads before this file. This file
+   is Ticket Wall's own. */
+
+/* ---------- the scheduled battle ----------
+   A band, not a card: it sits between the meter and the board and is the only
+   thing on the page while it is up. Brass while there is time to spare, rose
+   inside the last five minutes — the colour is the warning, so the number does
+   not have to shout. */
+.battle{
+  padding:clamp(14px,2vw,22px) var(--band-pad);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(201,162,75,.10),transparent);
+  display:flex;align-items:baseline;gap:clamp(12px,2vw,28px);flex-wrap:wrap;
+}
+.battle__eyebrow{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--brass-bright);margin:0;
+}
+.battle__clock{
+  font-family:var(--display);font-weight:800;line-height:.9;margin:0;
+  font-size:clamp(2.4rem,6vw,3.4rem);color:var(--bone);
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;
+}
+.battle__when{margin:0;font-size:.92rem;color:rgba(242,237,225,.7)}
+.battle.is-soon{background:linear-gradient(180deg,rgba(196,72,95,.16),transparent);border-color:rgba(196,72,95,.4)}
+.battle.is-soon .battle__eyebrow,.battle.is-soon .battle__clock{color:var(--rose)}
+
+/* A step whose controls are all disabled should look shut, not broken. */
+.step.is-shut .builder,.step.is-shut .claim__row,.step.is-shut #startPicking{opacity:.38}
+.claim__shut{
+  margin:.6rem 0 0;font-family:var(--mono);font-size:.78rem;line-height:1.5;
+  color:var(--rose);border-left:2px solid var(--rose);padding-left:.7rem;
+}
+
+/* ---------- layout ---------- */
+
+.layout{
+  padding:var(--gap);display:grid;gap:clamp(22px,4vw,40px);
+  grid-template-columns:minmax(0,1fr) 15rem;
+  grid-template-areas:"claim roster" "ledger ledger";
+  align-items:start;max-width:var(--col-max);margin:0 auto;
+}
+
+/* The wall and the sticker gallery used to be their own grid areas below the
+   step list. They are now nested inside step 1 — the buyer picks a design and
+   a number in one place — so they need spacing rather than placement. */
+.stickers--inline,.wall-wrap--inline{margin:1.1rem 0 .4rem}
+
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"claim" "roster" "ledger"}
+  .masthead{flex-direction:column}
+}
+.swatch[aria-checked="true"]{border-color:var(--brass-bright);box-shadow:0 0 0 3px rgba(232,200,116,.22)}
+.item-btn[aria-checked="true"]{border-color:var(--brass-bright);color:var(--brass-bright);box-shadow:0 0 0 3px rgba(232,200,116,.22)}
+.step:first-child{border-top:none}
+
+/* ---------- step 4: the prize ----------
+   The other three steps dim until it is their turn, because they are things
+   the buyer does in order. This one is not a turn — it is what the whole wall
+   is for — so it stays lit at every point in the flow, and its marker is
+   brass rather than the pending grey to say so without a second colour.
+
+   The textarea needs its own rule: .field input styles the other controls
+   and an input selector does not reach a <textarea>. */
+
+.step--prize{opacity:1}
+.step--prize .step__n{border-color:var(--brass);color:var(--brass-bright)}
+
+.prizeboard{
+  display:flex;gap:clamp(14px,3vw,22px);align-items:flex-start;flex-wrap:wrap;
+  background:var(--void-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;
+}
+
+/* Fixed-width well, so a portrait photo and a landscape one occupy the same
+   column and the text beside them starts in the same place either way. */
+.prizeboard__shot{
+  flex:0 0 auto;width:clamp(120px,26vw,180px);aspect-ratio:1/1;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:var(--void);border:1px solid rgba(242,237,225,.1);
+}
+.prizeboard__img{max-width:100%;max-height:100%;display:block}
+.prizeboard__text{flex:1 1 220px;min-width:0}
+.prizeboard__name{
+  font-family:var(--display);font-weight:800;text-transform:uppercase;
+  font-size:clamp(1.4rem,3.4vw,2rem);line-height:1.02;letter-spacing:.02em;
+  color:var(--brass-bright);margin:0 0 8px;word-break:break-word;
+}
+.prizeboard__blurb{margin:0 0 10px;color:rgba(242,237,225,.78);font-size:.95rem;white-space:pre-line}
+.prizeboard__note{margin:0}
+
+.field textarea{
+  background:var(--void-2);border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--bone);font-family:var(--body);font-size:1rem;padding:11px 13px;resize:vertical;
+}
+.field textarea::placeholder{color:rgba(242,237,225,.32)}
+.field textarea:focus{border-color:var(--brass-bright)}
+
+/* One photo, not five: a single wide cell reads as a slot rather than as the
+   first of a grid that is missing its others. */
+.stickup--single .stickup__grid{grid-template-columns:minmax(0,160px)}
+
+/* ---------- hold countdowns ---------- */
+/* Green while there is time, amber under two minutes, red under thirty seconds.
+   Colour is backed by the changing digits, never carrying the meaning alone. */
+
+.stub__timer{font-family:var(--mono);font-weight:700;color:var(--on-bone)}
+.stub__timer.is-warn{color:#6B5726}
+.stub__timer.is-urgent{color:var(--rose)}
+
+.step__hold{
+  font-family:var(--mono);font-size:.76rem;letter-spacing:.05em;
+  color:rgba(242,237,225,.7);margin:8px 0 0;
+}
+
+.basket__timer{
+  font-family:var(--mono);font-weight:700;font-size:.82rem;letter-spacing:.08em;
+  color:var(--mint);
+}
+.basket__timer.is-warn{color:var(--brass-bright)}
+.basket__timer.is-urgent{
+  color:var(--rose);
+  animation:pulse 1s steps(2, end) infinite;
+}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){
+  .basket__timer.is-urgent{animation:none}
+}
+
+/* ---------- basket bar ---------- */
+
+.basket{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:12px var(--gap);
+  background:var(--void-2);border-top:2px solid var(--brass-bright);
+  box-shadow:0 -8px 24px rgba(0,0,0,.4);
+}
+.basket__sum{display:flex;flex-direction:column;gap:2px;min-width:0}
+.basket__sum strong{font-family:var(--display);font-weight:700;font-size:1.3rem;text-transform:uppercase}
+.basket__sum span{font-family:var(--mono);font-size:.72rem;color:rgba(242,237,225,.6)}
+.basket__acts{display:flex;gap:10px;align-items:center}
+body.has-basket{padding-bottom:84px}
+.field span{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,237,225,.6)}
+.claim__hint.is-warn{color:var(--brass-bright)}
+.pool__all:hover{color:var(--brass-bright)}
+.pool__btn canvas{width:22px;height:22px;image-rendering:pixelated;opacity:.35}
+.pool__btn[aria-checked="true"]{border-color:var(--mint);color:var(--bone)}
+.pool__btn[aria-checked="true"] canvas{opacity:1}
+.pool__btn--restricted[aria-checked="true"]{border-color:var(--rose);color:var(--rose)}
+.solid-btn:hover{background:#E8C874}
+.ghost-btn{
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:10px 16px;border:1px solid var(--line);border-radius:var(--radius);
+  background:transparent;color:var(--bone);cursor:pointer;
+}
+.ghost-btn:hover{border-color:var(--brass-bright);color:var(--brass-bright)}
+.ghost-btn--small{padding:7px 12px;font-size:.68rem}
+
+/* ---------- the wall ---------- */
+
+.wall__rule{font-size:.86rem;color:rgba(242,237,225,.6);margin:8px 0 0;max-width:62ch}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.9rem,1fr));gap:.75rem;margin-top:.9rem}
+
+.stub{
+  position:relative;display:block;width:100%;text-align:left;
+  padding:.75rem 2.95rem .75rem 1.65rem;min-height:7.4rem;
+  border:none;border-radius:var(--radius);
+  background:var(--bone);color:var(--on-bone);font-family:var(--body);cursor:pointer;
+  box-shadow:0 6px 0 -2px rgba(0,0,0,.35);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.stub::before{content:"";position:absolute;left:1.05rem;top:.56rem;bottom:.56rem;width:0;border-left:2px dashed rgba(18,16,11,.35)}
+.stub::after{content:"";position:absolute;left:.69rem;top:50%;transform:translate(-50%,-50%);width:.69rem;height:.69rem;border-radius:50%;background:var(--void);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.stub:hover{transform:translateY(-3px);box-shadow:0 9px 0 -2px rgba(0,0,0,.4)}
+.stub:active{transform:translateY(0)}
+
+.stub__fig{position:absolute;right:.56rem;top:.69rem;width:2.25rem;height:3rem;image-rendering:pixelated}
+/* People buy numbers on purpose — 13, 17, a birthday — so the number has to
+   be legible from across the wall, before anything is selected. It used to be
+   a 0.9rem rotated edge print at 55% opacity, which is a serial number, not an
+   offer. It is now the headline of the stub in every state; the holder's name
+   (or "Open") drops to the supporting line underneath. */
+.stub__num{
+  display:block;font-family:var(--display);font-weight:800;
+  font-size:2.3rem;line-height:.9;letter-spacing:.01em;
+  color:var(--on-bone);margin:0 0 .12rem;
+}
+.stub__num i{
+  font-style:normal;font-size:.42em;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;opacity:.5;margin-right:.3em;vertical-align:.62em;
+}
+.stub__name{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.05rem;line-height:1.04;word-break:break-word}
+.stub__code{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.09em;color:rgba(18,16,11,.6);margin-top:6px}
+.stub__meta{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(18,16,11,.5);margin-top:4px}
+
+.stub--open{background:transparent;color:rgba(242,237,225,.55);border:2px dashed rgba(242,237,225,.28);box-shadow:none}
+.stub--open::before{border-left-color:rgba(242,237,225,.2)}
+.stub--open::after{background:var(--void);box-shadow:inset 0 0 0 2px rgba(242,237,225,.28)}
+.stub--open .stub__name{font-size:.95rem;color:rgba(242,237,225,.5)}
+.stub--open .stub__num{color:rgba(242,237,225,.88)}
+.stub--open .stub__fig{opacity:.22;filter:grayscale(1)}
+.stub--open:hover{border-color:var(--brass-bright);color:var(--brass-bright);transform:translateY(-3px);box-shadow:none}
+.stub--open:hover .stub__name{color:var(--brass-bright)}
+.stub--open:hover .stub__num{color:var(--brass-bright)}
+.stub--open:hover .stub__fig{opacity:.6;filter:none}
+
+.stub--held{
+  background:transparent;border:2px dashed rgba(232,200,116,.55);
+  color:var(--brass-bright);box-shadow:none;cursor:not-allowed;
+}
+.stub--held .stub__name{color:var(--brass-bright);font-size:.95rem}
+.stub--held .stub__num{color:var(--brass-bright)}
+.stub--held .stub__fig{opacity:.3}
+.stub--mine{background:var(--mint);cursor:pointer}
+.stub--mine .stub__name{color:#14362C}
+.stub--mine .stub__num{color:#14362C}
+.stub--mine .stub__meta{color:rgba(20,54,44,.7)}
+.stub--dim{opacity:.34;filter:saturate(.4)}
+/* The winner is the only stub still live after a draw, so it has to look it —
+   a cursor and a lift, where everything around it is dimmed and inert. */
+.stub--replay{cursor:pointer}
+.stub--replay:hover{transform:translateY(-5px) rotate(-1.5deg) scale(1.02)}
+.stub--replay .stub__meta{color:rgba(242,237,225,.9)}
+.stub--won{background:var(--rose);color:var(--bone);transform:translateY(-5px) rotate(-1.5deg)}
+.stub--won .stub__code,.stub--won .stub__meta{color:rgba(242,237,225,.75)}
+.stub--won .stub__num{color:var(--bone)}
+
+.wall__empty,.roster__empty,.ledger__empty{color:rgba(242,237,225,.5);font-size:.9rem}
+
+/* ---------- sticker gallery ----------
+   The product, as opposed to the raffle. Cards are bone-on-black like the
+   stubs so the two read as one page, but square and quiet: no punch hole,
+   no dashed perforation, nothing that suggests they are tickets.
+
+   The grid is auto-fit rather than a fixed count because a run can be three
+   designs or five, and a five-column rule leaves two dead columns at three.
+   The 190px floor keeps the art big enough to judge on a phone. */
+
+.stickers__rule{
+  margin:0;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--brass-bright);
+}
+.stickers__note{font-size:.86rem;color:rgba(242,237,225,.6);margin:0 0 14px;max-width:62ch}
+.stickers__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.9rem,1fr));gap:.75rem}
+.stickers__empty{color:rgba(242,237,225,.5);font-size:.9rem}
+
+.sticker{
+  background:var(--void-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px;display:flex;flex-direction:column;gap:10px;
+  transition:border-color .16s ease, transform .16s ease;
+}
+.sticker:hover{border-color:var(--brass-bright);transform:translateY(-3px)}
+
+/* A square well behind the art, so a tall sticker and a wide one still line
+   up as a row. The checker is faint on purpose: it says "this is cut out"
+   without becoming a pattern you notice. */
+.sticker__well{
+  position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  background:
+    linear-gradient(45deg,rgba(242,237,225,.028) 25%,transparent 25%,transparent 75%,rgba(242,237,225,.028) 75%) 0 0/14px 14px,
+    linear-gradient(45deg,rgba(242,237,225,.028) 25%,transparent 25%,transparent 75%,rgba(242,237,225,.028) 75%) 7px 7px/14px 14px,
+    var(--void);
+  border:1px solid rgba(242,237,225,.08);overflow:hidden;
+}
+.sticker__img{
+  max-width:100%;max-height:100%;display:block;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.55));
+}
+.sticker__name{
+  font-family:var(--display);font-weight:700;text-transform:uppercase;
+  font-size:1.05rem;letter-spacing:.03em;line-height:1.05;margin:0;word-break:break-word;
+}
+.sticker__meta{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(242,237,225,.45);margin:0;
+}
+
+/* ---------- drawer: sticker uploader ----------
+   Same vocabulary as the item pool picker above it — bordered well, mono
+   label, count on the right — so the drawer stays one control panel rather
+   than a stack of unrelated widgets. */
+
+.stickup{border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:4px 0 0}
+.stickup__top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.stickup__label{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,237,225,.6)}
+.stickup__count{font-family:var(--mono);font-size:.7rem;color:var(--brass-bright)}
+.stickup__count.is-full{color:var(--mint)}
+.stickup__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.stickup__empty{font-size:.76rem;color:rgba(242,237,225,.45);margin:0}
+
+.stickup__cell{position:relative;aspect-ratio:1/1;background:var(--void);border:1px solid rgba(242,237,225,.14);overflow:hidden}
+.stickup__cell img{width:100%;height:100%;object-fit:contain;display:block}
+.stickup__drop--busy .stickup__dropline{color:var(--brass-bright)}
+
+/* The remove button sits on the thumbnail, so it needs its own contrast
+   rather than borrowing the card's. */
+.stickup__kill{
+  position:absolute;top:2px;right:2px;width:22px;height:22px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(5,5,5,.82);border:1px solid rgba(242,237,225,.28);
+  color:var(--bone);font-family:var(--mono);font-size:.8rem;cursor:pointer;padding:0;
+}
+.stickup__kill:hover{border-color:var(--rose);color:var(--rose)}
+
+.stickup__drop{
+  display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  margin-top:10px;padding:16px 12px;cursor:pointer;
+  border:2px dashed rgba(242,237,225,.24);border-radius:var(--radius);
+}
+.stickup__drop:hover,.stickup__drop.is-over{border-color:var(--brass-bright);background:var(--void-3)}
+.stickup__drop.is-disabled{opacity:.4;cursor:not-allowed}
+.stickup__dropline{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(242,237,225,.75)}
+.stickup__hint{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:rgba(242,237,225,.42)}
+.stickup__status{margin:10px 0 0;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--brass-bright)}
+.stickup__status.is-bad{color:var(--rose)}
+
+.drawer__note--tight{margin-top:0;margin-bottom:12px}
+.ledger__hash{
+  display:block;font-family:var(--mono);font-size:.64rem;line-height:1.45;
+  word-break:break-all;user-select:all;-webkit-user-select:all;max-width:22rem;
+  color:rgba(242,237,225,.6);
+}
+
+/* ---------- footer ---------- */
+
+.footer{padding:clamp(24px,4vw,44px) var(--band-pad);border-top:1px solid var(--line);color:rgba(242,237,225,.5);font-size:.85rem}
+
+/* Was two inline styles, one of them color:red. Pure red is the only colour on
+   the page that is not in the palette, and next to the brass it reads as an
+   error rather than as emphasis — --rose is the palette's own warm red and is
+   already what the wall uses for the winning stub. */
+
+
+.prizeboard__offwall{
+  margin:.7rem 0 0;font-family:var(--mono);font-size:.76rem;line-height:1.6;color:var(--brass-bright);
+  display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;
+}
+
+/* ---------- the fairness bounty ----------
+   Was a card in a "free ways in" band above the footer, alongside a free-entry
+   form and a seed puzzle. Both of those are gone — the puzzle because a
+   six-character secret falls to a GPU in under a second, which is a race and
+   not a contest — and the bounty came down here with them, because it is not a
+   way into the draw. It is a standing offer to whoever can prove the
+   arithmetic wrong, which is exactly the register of the rest of this footer.
+
+   Boxed in --rose so it reads as a challenge rather than as more fine print,
+   and given a wider measure than .footer p because the formula must not wrap
+   mid-expression. */
+/* .footer p already sets a 70ch measure and beats a lone class on
+   specificity, which cropped this box to the prose width and wrapped the
+   formula mid-token. Matched under .footer so the wider measure wins. */
+.footer .footer__bounty{
+  margin:clamp(16px,2.5vw,26px) 0 0;max-width:82ch;
+  border:1px solid rgba(196,72,95,.4);background:rgba(196,72,95,.05);
+  padding:clamp(14px,2vw,20px);
+  font-size:.92em;line-height:1.6;color:rgba(242,237,225,.72);
+}
+.footer__bounty strong{color:var(--bone);font-weight:600}
+/* The claim link. --rose to match the box it sits in, and an always-on
+   underline: this is the one actionable thing in a paragraph of prose, and a
+   hover-only underline hides it from anyone reading rather than pointing. */
+.footer .footer__bounty .footer__claim{
+  color:var(--rose);font-weight:600;text-decoration:underline;
+  text-underline-offset:.18em;text-decoration-thickness:1px;
+}
+.footer .footer__bounty .footer__claim:hover,
+.footer .footer__bounty .footer__claim:focus-visible{color:var(--bone)}
+/* No JS: the spelled-out address. Mono so the [at]/[dot] read as a thing to
+   transcribe rather than as a typo. */
+.footer__bounty noscript{font-family:var(--mono);font-size:.85em;color:var(--brass-bright)}
+/* inline-block, so the formula moves to the next line WHOLE rather than
+   splitting after whichever character happened to reach the edge — it was
+   breaking "slot:name" in half mid-word, which reads as a typo in something
+   whose entire job is being copied accurately. anywhere is the last resort
+   for a phone too narrow to hold it on one line at all. */
+.footer__bounty code{
+  font-family:var(--mono);font-size:.85em;color:var(--brass-bright);
+  display:inline-block;max-width:100%;overflow-wrap:anywhere;
+}
+
+/* ---- The proof --------------------------------------------------------
+   These two values exist to be compared character by character, so they are
+   not paragraph text: full width, no 70ch measure inherited from .footer p,
+   and user-select:all so one click takes the whole value rather than however
+   much a drag happened to catch. */
+.seal{margin:14px 0 0;max-width:none;display:flex;flex-direction:column;gap:10px}
+.seal dt{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--brass-bright);margin:0 0 4px;
+}
+.seal dt span{text-transform:none;letter-spacing:.02em;color:rgba(242,237,225,.4)}
+.seal dd{margin:0}
+.seal__pair{margin:0}
+.seal code{
+  display:block;font-family:var(--mono);font-size:.8rem;line-height:1.5;
+  color:var(--brass-bright);word-break:break-all;user-select:all;-webkit-user-select:all;
+  background:var(--void-2);border:1px solid var(--line);padding:.5rem .65rem;
+}
+.footer code{font-family:var(--mono);color:var(--brass-bright);font-size:.78rem;word-break:break-all}
+
+/* ---------- draw overlay ---------- */
+
+.draw{position:fixed;inset:0;z-index:60;background:rgba(5,5,5,.95);display:flex;align-items:stretch;justify-content:center;padding:var(--gap);overflow-y:auto}
+.draw__confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.draw__stage{position:relative;width:100%;max-width:660px;margin:auto;text-align:center}
+.draw__controls{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+/* the gif frame — chunky border, caption bar, pixel-doubled canvas */
+.gif{
+  background:#050505;border:3px solid var(--bone);border-radius:4px;
+  overflow:hidden;box-shadow:0 14px 0 -6px rgba(0,0,0,.55);
+}
+.gif__bar{
+  display:flex;justify-content:space-between;gap:10px;
+  background:var(--bone);color:var(--on-bone);
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 8px;
+}
+#scuffle{display:block;width:100%;height:auto;image-rendering:pixelated;background:#A39C8C}
+.gif__picker{
+  font-family:var(--mono);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;
+  padding:9px 8px;color:var(--brass-bright);background:#050505;border-top:2px solid var(--bone);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.gif__picker.is-locked{background:var(--brass-bright);color:#1B1408;font-weight:700}
+
+/* prize card */
+.prize{
+  display:flex;gap:18px;align-items:center;text-align:left;
+  background:var(--bone);color:var(--on-bone);
+  border-radius:8px;padding:18px 20px;margin-top:18px;
+  box-shadow:0 14px 0 -6px rgba(0,0,0,.5);
+  animation:prizein .45s cubic-bezier(.2,1.1,.3,1) both;
+}
+@keyframes prizein{from{transform:translateY(26px) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.prize__fig{image-rendering:pixelated;flex:0 0 auto;width:96px;height:128px}
+.prize__text{min-width:0}
+.prize__eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(18,16,11,.6);margin:0 0 2px}
+.prize__name{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(2rem,7vw,3rem);line-height:.92;margin:0 0 6px;word-break:break-word}
+.prize__line{margin:0 0 6px;font-size:.95rem}
+.prize__note{margin:0;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;color:rgba(18,16,11,.6)}
+
+@media (max-width:520px){
+  .prize{flex-direction:column;text-align:center;align-items:center}
+}
+.drawer__warn,.drawer__note{font-size:.8rem;color:rgba(242,237,225,.5);margin:10px 0 0}
+
+/* ---- Packing list -------------------------------------------------------
+   An address is read by eye and copied by hand onto a label, so it is set as a
+   block of monospace with its line breaks intact rather than reflowed into the
+   panel's body font — a wrapped address line is a misdelivered envelope. */
+.ship__acts{display:flex;gap:.5rem;flex-wrap:wrap}
+.ship{margin-top:.7rem;display:flex;flex-direction:column;gap:.7rem}
+.ship__row{border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .7rem;background:rgba(242,237,225,.02)}
+.ship__row.is-done{opacity:.45}
+.ship__head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:.4rem}
+.ship__head strong{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.05rem;letter-spacing:.02em}
+.ship__head span{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;color:var(--brass-bright)}
+.ship__addr{
+  font-family:var(--mono);font-size:.74rem;line-height:1.45;margin:0;
+  white-space:pre-wrap;color:rgba(242,237,225,.86);
+  background:var(--void);border:1px solid var(--line);border-radius:var(--radius);
+  padding:.5rem .6rem;
+}
+.ship__none{font-size:.76rem;color:var(--rose);margin:0}
+.ship__tix{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;color:var(--brass-bright);margin:0 0 .45rem}
+.ship__win{font-size:.76rem;margin:.4rem 0 0;color:var(--bone,#f2ede1)}
+.ship__h{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:.95rem;margin:1rem 0 .35rem}
+.ship__foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:.5rem;flex-wrap:wrap}
+.ship__foot span{font-family:var(--mono);font-size:.66rem;color:rgba(242,237,225,.45);word-break:break-all}
+
+/* Pre-flight report. A failing line has to be findable at a glance in a list
+   where most lines pass, so failure gets the colour and carries its own
+   explanation underneath rather than a tooltip. */
+.kv--check{margin-top:.7rem}
+.kv--check .is-ok span:last-child{color:var(--mint)}
+.kv--check .is-bad span:first-child{color:var(--rose)}
+.kv--check .is-bad span:last-child{color:var(--rose)}
+.kv__why{border-bottom:none !important;padding-top:0 !important}
+.kv__why span:last-child{color:rgba(242,237,225,.55);text-align:right;font-size:.92em}
+
+/* THE DESTRUCTIVE BLOCK. Collapsed by default and last in the drawer, because
+   opening a new wall cancels the running one and everything sold on it. It
+   used to sit at the top with its own Title field right above the editable
+   one. --rose is the same red used for sold-out and failed states. */
+.drawer__block--danger{border-color:rgba(196,72,95,.45);background:rgba(196,72,95,.05)}
+.drawer__block--danger > summary{
+  list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+}
+.drawer__block--danger > summary::-webkit-details-marker{display:none}
+.drawer__block--danger > summary::before{
+  content:"▸";color:var(--rose);font-size:.7rem;line-height:1;transition:transform .15s ease;
+}
+.drawer__block--danger[open] > summary::before{transform:rotate(90deg)}
+.drawer__block--danger > summary h3{display:inline;color:var(--rose);margin:0}
+.drawer__cancels{font-family:var(--mono);font-size:.72rem;color:rgba(242,237,225,.45)}
+.solid-btn--danger{background:var(--rose);color:var(--bone)}
+.solid-btn--danger:hover{background:#D9576F}
+
+/* The column the square now sits in. flex:0 0 auto keeps it out of the text's
+   way exactly as .prizeboard__shot used to. */
+.prizeboard__media{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start}
+.prizeboard__media .prizeboard__shot{flex:0 0 auto}
+
+/*
+   Up to five photographs and one MP4 per prize. The lead photo keeps the
+   slot it always had; thumbnails only appear from the second picture on, so
+   a one-photo prize is pixel-identical to how it looked before. */
+.prizeboard__vid{
+  width:clamp(120px,26vw,180px);max-width:100%;display:block;margin-top:.5rem;
+  background:#000;border:1px solid rgba(242,237,225,.14)
+}
+/* Sized so five fit in two rows inside the 180px column rather than three:
+   5 x 2.25rem plus four .3rem gaps is about 200px, which wraps once. */
+.prizeboard__thumbs{
+  list-style:none;margin:.5rem 0 0;padding:0;
+  width:clamp(120px,26vw,180px);
+  display:flex;flex-wrap:wrap;gap:.3rem
+}
+.prizeboard__thumb{
+  width:2.25rem;height:2.25rem;padding:0;display:block;cursor:pointer;
+  background:var(--void);border:1px solid rgba(242,237,225,.18)
+}
+.prizeboard__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.prizeboard__thumb.is-on{border-color:var(--brass,#d7a94b)}
+.prizeboard__thumb:hover{border-color:rgba(242,237,225,.5)}
+
+/* The admin cell for the clip, same square as a photo cell. */
+.stickup__cell--vid video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+
+/* A full photo set greys the drop zone rather than hiding it — a control
+   that vanishes reads as a bug, one that is visibly closed reads as a rule. */
+.stickup__drop.is-full{opacity:.55}
+
+.gameswitch{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0 4px}
+.gameswitch__label{align-self:center;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone-2);margin-right:4px}
+.gameswitch__chip{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid var(--line);background:var(--void-2);color:var(--bone);text-decoration:none;min-width:0;max-width:280px}
+.gameswitch__chip b{font-family:var(--body);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gameswitch__chip span{font-family:var(--mono);font-size:11px;color:var(--bone-2)}
+.gameswitch__chip:hover{background:var(--void-3);border-color:var(--brass)}
+.gameswitch__chip.is-here{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.gameswitch__chip.is-done{opacity:.6}
+
+/*
+   A bonus seat is a tile ABOVE the paid wall: same ticket shape, brass instead
+   of bone, a star where the number goes. It is never claimable, so it never
+   looks open. */
+.stub--bonus{background:var(--brass);cursor:default}
+.stub--bonus .stub__num,.stub--bonus .stub__name{color:var(--on-bone)}
+.stub--bonus .stub__code,.stub--bonus .stub__meta{color:rgba(18,16,11,.62)}
+.stub--bonus:disabled{opacity:1}
+.stub--bonus.stub--dim{opacity:.34}
+.stub--bonus.stub--won{background:var(--rose);cursor:pointer}
+
+/*
+   A band under the meter, before step 1, that shows the prize media big.
+   Same photos and clip as step 4, same game object; renderShowcase() keeps
+   the two in step. Layout is one grid: media (stage + filmstrip) on the
+   left, the words on the right, stacking on a phone. The stage is 4:3
+   because the product photographs are 1440x1080 — a 4:3 photo fills it
+   edge to edge, and a square clip sits on a blurred copy of the lead photo
+   rather than on black bars. */
+.showcase{
+  padding:clamp(18px,3vw,30px) var(--band-pad);
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(201,162,75,.08),transparent 70%);
+}
+.showcase__inner{
+  max-width:var(--col-max);margin:0 auto;
+  display:grid;gap:clamp(16px,2.5vw,32px);
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+}
+@media (min-width:900px){
+  .showcase__inner{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+}
+.showcase__media{min-width:0}
+.showcase__stage{
+  position:relative;aspect-ratio:4/3;overflow:hidden;
+  background:var(--void-2) var(--showcase-bg,none) center/cover no-repeat;
+  border:1px solid var(--line);
+}
+/* the blurred backdrop lives on a pseudo so the blur never bleeds past the
+   border; the real media sits above it */
+.showcase__stage::before{
+  content:"";position:absolute;inset:-24px;
+  background:inherit;filter:blur(22px) brightness(.55);
+}
+.showcase__img,.showcase__vid{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  object-fit:contain;background:transparent;
+}
+.showcase__img.is-cover{object-fit:cover}
+.showcase__img[hidden],.showcase__vid[hidden]{display:none}
+.showcase__expand,.showcase__sound{
+  position:absolute;z-index:2;cursor:pointer;
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--bone);background:rgba(5,5,5,.62);border:1px solid rgba(242,237,225,.22);
+  backdrop-filter:blur(6px);
+}
+.showcase__expand{right:10px;top:10px;width:40px;height:40px;display:grid;place-items:center;padding:0}
+.showcase__sound{left:10px;bottom:10px;padding:8px 12px}
+.showcase__sound[aria-pressed="true"]{background:var(--brass-bright);color:#1B1408;border-color:transparent}
+.showcase__expand:hover,.showcase__sound:hover{border-color:var(--brass-bright)}
+.showcase__expand:focus-visible,.showcase__sound:focus-visible{outline:2px solid var(--brass-bright);outline-offset:2px}
+
+/* filmstrip: one cell per photo plus one for the clip; the selected cell
+   carries the brass border, same convention as the step-4 thumbnails */
+.showcase__strip{
+  list-style:none;margin:.6rem 0 0;padding:0;
+  display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:thin;
+}
+.showcase__strip[hidden]{display:none}
+.showcase__thumb{
+  flex:0 0 auto;width:clamp(64px,8vw,96px);aspect-ratio:4/3;padding:0;
+  position:relative;cursor:pointer;display:block;
+  background:var(--void);border:1px solid rgba(242,237,225,.18);
+  opacity:.72;transition:opacity .15s,border-color .15s;
+}
+.showcase__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.showcase__thumb.is-on{border-color:var(--brass-bright);opacity:1}
+.showcase__thumb:hover{opacity:1;border-color:rgba(242,237,225,.5)}
+.showcase__thumb:focus-visible{outline:2px solid var(--brass-bright);outline-offset:2px}
+.showcase__thumb--clip::after{
+  content:"";position:absolute;inset:0;margin:auto;width:0;height:0;
+  border-style:solid;border-width:9px 0 9px 16px;
+  border-color:transparent transparent transparent var(--bone);
+  filter:drop-shadow(0 0 4px rgba(0,0,0,.8));
+}
+
+.showcase__text{min-width:0}
+.showcase__name{
+  font-family:var(--display);font-weight:800;text-transform:uppercase;
+  font-size:clamp(1.9rem,4.2vw,3.4rem);line-height:.98;letter-spacing:.01em;
+  color:var(--brass-bright);margin:0 0 .6rem;word-break:break-word;text-wrap:balance;
+}
+.showcase__blurb{
+  margin:0 0 .9rem;color:rgba(242,237,225,.84);
+  font-size:clamp(1rem,1.1vw,1.15rem);line-height:1.45;white-space:pre-line;max-width:60ch;
+}
+.showcase__odds{
+  margin:0 0 .5rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--brass-bright);
+}
+.showcase__note{margin:0 0 1.1rem;color:rgba(242,237,225,.6);font-size:.92rem;max-width:52ch}
+.showcase__cta{display:inline-block;text-decoration:none}
+.showcase__cta[hidden]{display:none}
+
+/* ---- lightbox ---- */
+.lightbox{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(5,5,5,.94);
+  display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;
+  padding:12px;
+}
+.lightbox[hidden]{display:none}
+.lightbox__fig{
+  margin:0;grid-column:2;height:calc(100vh - 24px);height:calc(100dvh - 24px);
+  display:flex;align-items:center;justify-content:center;
+}
+.lightbox__img,.lightbox__vid{max-width:100%;max-height:100%;display:block;object-fit:contain}
+.lightbox__img[hidden],.lightbox__vid[hidden]{display:none}
+.lightbox__close,.lightbox__nav{
+  cursor:pointer;color:var(--bone);background:transparent;border:1px solid rgba(242,237,225,.22);
+  font-family:var(--body);line-height:1;
+}
+.lightbox__close{position:absolute;top:14px;right:14px;width:44px;height:44px;font-size:1.8rem;z-index:2}
+.lightbox__nav{width:44px;height:64px;font-size:2.2rem;justify-self:center}
+.lightbox__nav--prev{grid-column:1}
+.lightbox__nav--next{grid-column:3}
+.lightbox__nav[disabled]{opacity:.25;cursor:default}
+.lightbox__close:hover,.lightbox__nav:not([disabled]):hover{border-color:var(--brass-bright);color:var(--brass-bright)}
+.lightbox__close:focus-visible,.lightbox__nav:focus-visible{outline:2px solid var(--brass-bright);outline-offset:2px}
+.lightbox__count{
+  position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(242,237,225,.6);pointer-events:none;
+}
+@media (max-width:600px){
+  .lightbox{grid-template-columns:40px minmax(0,1fr) 40px;padding:8px}
+  .lightbox__nav{width:36px;height:56px;font-size:1.8rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .showcase__thumb{transition:none}
+}

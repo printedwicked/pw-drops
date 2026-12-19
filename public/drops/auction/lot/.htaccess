@@ -1,0 +1,21 @@
+# Uploaded photographs are images, never programs.
+#
+# api.php writes this same file when it creates the folder, so this copy is the
+# belt to that braces — it survives the folder being recreated by hand and it
+# is here before the first upload rather than after it.
+#
+# php_flag MUST stay wrapped in IfModule. It is a mod_php directive and many
+# shared hosts run PHP as FastCGI: unguarded, Apache rejects the whole file and
+# returns 500 for EVERY request under this folder, images included. The FilesMatch deny below is the guard that actually does the
+# work and needs no particular SAPI.
+Options -Indexes -ExecCGI
+AddHandler default-handler .php .phtml .phar .cgi .pl
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|cgi|pl)$">
+    Require all denied
+</FilesMatch>

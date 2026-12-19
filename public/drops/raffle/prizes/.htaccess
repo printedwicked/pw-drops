@@ -1,0 +1,31 @@
+# Prize photographs. Images only — never programs.
+#
+# api.php writes this same file when it first creates the folder; it is
+# committed here as well so the guard exists from the moment the folder is
+# deployed, rather than from the first successful upload.
+
+Options -Indexes -ExecCGI
+AddHandler default-handler .php .phtml .phar .cgi .pl
+
+# php_flag IS A mod_php DIRECTIVE AND MUST STAY GUARDED.
+#
+# Many shared hosts run PHP as FastCGI, not mod_php. Apache there does not recognise
+# php_flag, treats it as a bad directive, and returns 500 for EVERY request
+# whose path resolves through this file — including requests for images that
+# exist. Unguarded, it silently broke all sticker and prize display: a missing
+# file in this folder returned 500 where the parent folder correctly returned
+# 404, which is how it was finally caught.
+#
+# The FilesMatch deny below is the guard that actually matters, and it works
+# under every SAPI. This block is belt to that braces, and only where mod_php
+# is genuinely loaded.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|cgi|pl)$">
+    Require all denied
+</FilesMatch>

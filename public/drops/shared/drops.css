@@ -1,0 +1,508 @@
+/* /drops/shared/drops.css — the rules every drops app shares.
+ * ==========================================================================
+ *
+ * Loaded by each drops app's index.php, BEFORE the page's own styles.css, so the page's
+ * own rules still win any tie. Light companion: drops.light.css next to this.
+ *
+ * deliberately identical; five copies had started to drift). What is here is
+ * exactly the set of rules that were byte-identical, in the same order, in all
+ * five apps — moved, not edited.
+ *
+ * A few rules that ARE identical everywhere were left in the apps' own files on
+ * purpose: moving them ahead of an app's earlier rule of equal specificity
+ * would have flipped which one wins. If you move more rules in here, check
+ * that: same specificity + same property + the app rule used to come first =
+ * the app rule now wins.
+ *
+ * A change here changes all six pages. If one page needs it different,
+ * override it in that page's styles.css instead of editing it here.
+ */
+
+/* ---- Palette -------------------------------------------------------------
+   Retuned from indigo-and-paper to the site's black-and-brass. The token
+   NAMES changed with the values: a variable called --cobalt holding a gold
+   is worse than no variable at all, and this file is edited by hand.
+
+   The two status colours are the deliberate exception. Everything else on
+   the wall is brass, so if "paid" and "failed" were brass too they would
+   be indistinguishable from ordinary furniture — the one place on the
+   page where colour has to carry meaning rather than mood. They are
+   darkened to sit on black rather than on indigo. */
+:root{
+  --void:#050505;          /* the board */
+  --void-2:#0c0c0d;        /* raised surfaces: stubs, panels, fields */
+  --void-3:#17171a;        /* the surface above that: hover, active */
+  --brass:#C9A24B;         /* the primary accent — was --cobalt */
+  --bone:#F2EDE1;          /* type on the board — was --paper */
+  --bone-2:#A39C8C;        /* secondary type */
+  --on-bone:#12100B;       /* type drawn ON a bone-coloured fill */
+  --brass-bright:#E8C874;  /* highlights, focus rings — was --marigold */
+  --rose:#C4485F;          /* failed / sold out */
+  --mint:#4FB894;          /* paid / confirmed */
+  --line:rgba(242,237,225,.16);
+
+  --display:"Big Shoulders Display","Haettenschweiler","Arial Narrow",sans-serif;
+  --body:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","Space Mono",ui-monospace,Menlo,monospace;
+
+  --gap:clamp(16px,3vw,28px);
+
+  /* ---- Band inset -------------------------------------------------------
+     The full-bleed bands (masthead, meter, footer) used to sit at --gap from
+     the window edge while the wall below them is a centred column, so on a
+     wide monitor a band started hundreds of pixels to the left of the content
+     it introduced. Centring the bands on the column instead would waste the
+     margins the band exists to fill.
+
+     So: split the difference. --content-inset is where the wall's first pixel
+     actually lands, derived the same way .layout derives it (the inline style
+     in index.php owns that rule; this mirrors its arithmetic, so if one
+     changes the other has to follow). --band-pad is the midpoint between that
+     and the window edge, never tighter than --gap.
+
+     1400px      → inset 28,  pad 28   (identical to full bleed; nothing moves)
+     1800px      → inset 228, pad 128
+     2600px      → inset 628, pad 328 */
+  --sb-fade:clamp(0px,calc((100vw - var(--col-max)) / 4),150px);
+  --content-inset:calc(
+      (100vw - min(100vw, calc(var(--col-max) + 2 * var(--sb-fade)))) / 2
+      + var(--gap) + var(--sb-fade));
+  --band-pad:max(var(--gap), calc((var(--gap) + var(--content-inset)) / 2));
+
+  /* Was 6px. The rest of the site is deliberately square-cornered, and
+     rounded corners were the loudest remaining tell that this page came
+     from somewhere else. Set it back to 6px if you disagree — it is one
+     value and every corner follows it. */
+  --radius:0px;
+
+  /* ---- Type scale -------------------------------------------------------
+     The page is written almost entirely in rem (74 font-size rules; one in
+     px), so the root font-size is a single honest knob for the whole thing
+     and nothing has to be re-tuned rule by rule.
+
+     1 = the original 16px root, which was too small on the 4K panel this is
+     read on. Doubling it was too big. 1.5 — a 24px root — is the settled
+     middle. One number, and every size on the page follows.
+
+     Two things are deliberately tied to it rather than left in px: the
+     column width (--col-max, below) and the boxes that exist to hold text
+     (stub padding, wall track width, roster rail, sticker tiles, the fighter
+     preview). Scaling type without them just makes text collide with its own
+     container. */
+  --type-scale:1.5;
+
+  /* Was a literal 1400px in four places. In rem it tracks --type-scale, so
+     growing the type grows the column that has to hold it. */
+  --col-max:87.5rem;
+}
+
+/* The knob itself. Narrower windows step DOWN from the desktop figure and
+   must stay below it — an earlier pass left the 1600px tier at 1.6 against a
+   2.0 desktop, which is fine, but against a 1.5 desktop it would have made a
+   laptop's type larger than the 4K panel's. */
+html{font-size:calc(16px * var(--type-scale))}
+@media (max-width:1600px){ :root{--type-scale:1.3} }
+@media (max-width:900px){ :root{--type-scale:1.15} }
+
+*{box-sizing:border-box}
+
+/* hidden must win over the display values set on overlays below */
+[hidden]{display:none !important}
+
+/* set while an overlay is open, so the board behind it stays put */
+body.is-locked{overflow:hidden}
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  /* Two brass glows on black instead of the cobalt-and-rose wash. Kept
+     much fainter than the originals: the same opacity that reads as a
+     tint over indigo reads as a smear over black, because there is no
+     mid-tone underneath it to absorb the light. */
+  background:
+    radial-gradient(1200px 600px at 78% -10%, rgba(201,162,75,.13), transparent 62%),
+    radial-gradient(900px 500px at 5% 105%, rgba(201,162,75,.06), transparent 60%),
+    var(--void);
+  color:var(--bone);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.55;
+  min-height:100vh;
+}
+
+.skip{position:absolute;left:-9999px;top:0;background:var(--bone);color:var(--void);padding:10px 16px;z-index:99}
+.skip:focus{left:8px;top:8px}
+:focus-visible{outline:3px solid var(--brass-bright);outline-offset:3px}
+
+/* ---------- masthead ---------- */
+
+.masthead{
+  padding:clamp(28px,5vw,56px) var(--band-pad) clamp(18px,3vw,28px);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:var(--gap);
+  border-bottom:1px solid var(--line);
+}
+/* Was max-width:52ch, which capped the whole block to roughly 420px and was
+   what forced a long game title onto three lines while the rest of the band
+   sat empty. The wordmark now gets the full inner width and the copy below it
+   splits into two columns; min-width:0 so a long unbroken title shrinks the
+   flex item rather than overflowing it. */
+.masthead__inner{flex:1 1 auto;min-width:0}
+.masthead__admin{flex:0 0 auto}
+
+/* Stacked by default — at phone and laptop widths there is no room to put two
+   text columns side by side and still have a readable measure. */
+.masthead__copy{display:grid;gap:14px;margin-top:clamp(10px,1.4vw,16px)}
+
+@media (min-width:1100px){
+  .masthead__copy{
+    grid-template-columns:minmax(24ch,auto) minmax(42ch,1fr);
+    align-items:start;
+    column-gap:clamp(32px,4.5vw,112px);
+  }
+}
+.eyebrow{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--brass-bright);margin:0 0 .6rem;display:flex;align-items:center;gap:.7rem;
+}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block}
+.wordmark{
+  font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,10vw,6.2rem);
+  line-height:.86;letter-spacing:-.01em;text-transform:uppercase;margin:0 0 .5rem;color:var(--bone);
+  text-wrap:balance;
+}
+.standfirst{
+  margin:0;
+  font-family:var(--body);
+  font-size:clamp(1.05rem,1.5vw,1.35rem);
+  font-weight:700;
+  line-height:1.28;
+  letter-spacing:.005em;
+  color:var(--bone);
+  max-width:34ch;
+}
+/* On a very wide monitor the way to use the space is bigger type, not longer
+   lines: the measure stays near 78 characters either way, but at 2600px those
+   78 characters occupy about 780px instead of 500px, so the copy row sits in
+   better proportion to a wordmark that is now 1700px across. */
+.masthead__note{
+  margin:0;
+  color:rgba(242,237,225,.62);
+  font-size:clamp(.95rem,.85vw,1.15rem);
+  max-width:78ch;
+}
+
+/* ---------- meter ---------- */
+
+.meter{padding:clamp(18px,3vw,26px) var(--band-pad);border-bottom:1px solid var(--line)}
+.meter__figures{display:flex;flex-wrap:wrap;gap:clamp(18px,4vw,44px);margin:0 0 14px}
+.meter__figures p{margin:0;display:flex;align-items:baseline;gap:.5rem}
+.meter__figures strong{font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1;color:var(--brass-bright)}
+.meter__figures span{font-size:.86rem;color:rgba(242,237,225,.6)}
+.meter__track{height:14px;border-radius:2px;background:var(--void-2);border:1px solid var(--line);overflow:hidden}
+.meter__fill{
+  height:100%;width:0%;
+  background:repeating-linear-gradient(135deg,var(--brass-bright) 0 9px,#8C6E2E 9px 18px);
+  transition:width .5s cubic-bezier(.2,.8,.2,1);
+}
+.meter__status{margin:10px 0 0;font-family:var(--mono);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(242,237,225,.55)}
+.claim{grid-area:claim}
+.roster{grid-area:roster}
+.ledger{grid-area:ledger;overflow-x:auto}
+.section-head--sub{font-size:1.1rem;margin:0 0 .5rem}
+
+.section-head{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.5rem;letter-spacing:.04em;margin:0 0 .8rem;color:var(--bone)}
+.section-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---------- builder ---------- */
+
+.builder{
+  display:flex;gap:clamp(16px,3vw,30px);flex-wrap:wrap;align-items:flex-start;
+  background:var(--void-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:18px;
+}
+.builder__stage{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 auto}
+#preview{
+  width:6.75rem;height:9rem;image-rendering:pixelated;
+  background:var(--bone);border-radius:var(--radius);
+  box-shadow:0 6px 0 -2px rgba(0,0,0,.35);
+}
+.builder__controls{flex:1 1 260px;display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.opt{border:none;margin:0;padding:0;min-width:0}
+/* min-width:0 is load-bearing: a <fieldset> has a UA min-inline-size of min-content, so without it the fieldset refuses to shrink and .opt__row overflows the page instead of scrolling */
+.opt legend{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,237,225,.6);padding:0 0 8px}
+/* One row, scrolled sideways, instead of a wall that wraps.
+
+   People told the owner there were too many options. There are not too many
+   options — there is too much of them at once. Thirty-one items wrapped over
+   five lines reads as a form to fill in; the same thirty-one on one line reads
+   as a shelf to browse, and nothing has been taken away.
+
+   THE AFFORDANCE MATTERS MORE THAN THE SCROLLING. A scroller nobody realises
+   is a scroller is just a row with most of its contents missing, so:
+
+   * The scrollbar stays VISIBLE and is styled to be seen. The instinct to hide
+     it is exactly how that failure happens.
+   * The right edge fades the tiles out, so the row visibly continues rather
+     than stopping. This is a mask rather than the usual background-gradient
+     trick: background layers paint BEHIND the buttons, and on a page this dark
+     a black shadow over a near-black background is no signal at all. The mask
+     fades the tiles themselves, which reads instantly.
+   * Vertical padding, because the selected tile wears a 3px glow ring and
+     overflow on one axis forces clipping on the other — without it the ring
+     gets its top and bottom sliced off. */
+.opt__row{
+  display:flex;gap:9px;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;      /* no back-swipe on the page behind */
+  scroll-snap-type:x proximity;
+  padding:5px 0 11px;                 /* room for the glow ring and the bar */
+  /* NO scrollbar-width / scrollbar-color here, deliberately. Chrome ignores
+     every ::-webkit-scrollbar rule on an element that sets either of the two
+     standard properties, and falls back to its own thin overlay bar -- which
+     on Windows 11 fades out a moment after you stop scrolling. That is what
+     made the bar look like it was not there. The ::-webkit rules below draw a
+     bar that occupies real layout space, so it is visible before anyone has
+     touched it, which is the entire point of showing it. Firefox is handled
+     underneath, where it cannot take Chrome's rules away. */
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+          mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+}
+.opt__row > *{flex:0 0 auto;scroll-snap-align:start}
+.opt__row::-webkit-scrollbar{height:7px}
+.opt__row::-webkit-scrollbar-track{background:rgba(242,237,225,.07);border-radius:4px}
+.opt__row::-webkit-scrollbar-thumb{background:rgba(232,200,116,.55);border-radius:4px}
+.opt__row::-webkit-scrollbar-thumb:hover{background:var(--brass-bright)}
+
+/* Firefox has no ::-webkit-scrollbar, so it gets the standard properties --
+   scoped so they can never apply in Chrome and undo the rules above. Firefox
+   does not use fading overlay bars for overflow:auto on desktop, so `thin` is
+   visible there from the start. */
+@supports not selector(::-webkit-scrollbar){
+  .opt__row{
+    scrollbar-width:thin;
+    scrollbar-color:rgba(232,200,116,.55) rgba(242,237,225,.07);
+  }
+}
+
+/* Where the browser can drive an animation from a scroll position, the fade
+   becomes honest: it appears on whichever side actually has more behind it and
+   disappears at the ends. Everyone else keeps the constant right-hand fade
+   above, which is wrong only at the very end of the row. */
+@supports (animation-timeline:scroll()){
+  .opt__row{
+    animation:optFade linear both;
+    animation-timeline:scroll(self inline);
+  }
+  @keyframes optFade{
+    0%  {-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+                 mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%)}
+    50% {-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 calc(100% - 38px),transparent 100%);
+                 mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 calc(100% - 38px),transparent 100%)}
+    100%{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 100%);
+                 mask-image:linear-gradient(90deg,transparent 0,#000 38px,#000 100%)}
+  }
+}
+
+/* Snapping is a nicety; for anyone who asked for less movement it is one more
+   thing lurching about. The row still scrolls. */
+@media (prefers-reduced-motion:reduce){.opt__row{scroll-snap-type:none;animation:none}}
+.opt__row--items{gap:8px}
+.opt__tagline{
+  margin:8px 0 0;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;
+  color:var(--brass-bright);font-style:italic;
+}
+
+.swatch{
+  width:38px;height:38px;border-radius:50%;cursor:pointer;
+  border:2px solid rgba(242,237,225,.25);background:transparent;padding:3px;
+}
+.swatch i{display:block;width:100%;height:100%;border-radius:50%}
+
+.item-btn{
+  display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+  background:transparent;border:2px solid rgba(242,237,225,.25);border-radius:var(--radius);
+  padding:7px 9px;color:rgba(242,237,225,.75);
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+}
+.item-btn canvas{width:26px;height:26px;image-rendering:pixelated}
+.item-btn--shoe canvas{width:34px;height:22px}
+/* Heads and builds are drawn silhouettes, not colour chips — the old .swatch
+   control could say "brown" but never "hat". Both tiles are pixel-doubled the
+   same way the figure is, so a 30px canvas is shown at 30px and stays crisp. */
+.item-btn--head canvas{width:30px;height:30px}
+.item-btn--build canvas{width:26px;height:30px}
+
+/* ---------- three steps ---------- */
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:step}
+.step{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:16px 0;border-top:1px solid var(--line);
+  opacity:.4;transition:opacity .25s ease;
+}
+.step.is-active,.step.is-done{opacity:1}
+.step__n{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--line);
+  font-family:var(--display);font-weight:800;font-size:1.05rem;
+  color:rgba(242,237,225,.6);
+}
+.step.is-active .step__n{border-color:var(--brass-bright);color:var(--brass-bright)}
+.step.is-done .step__n{border-color:var(--mint);color:var(--mint)}
+.step__body{flex:1 1 auto;min-width:0}
+.step__body h3{
+  font-family:var(--display);font-weight:700;text-transform:uppercase;
+  font-size:1.2rem;letter-spacing:.03em;margin:2px 0 10px;
+}
+.step__note{font-size:.86rem;color:rgba(242,237,225,.6);margin:0 0 10px}
+.step__note strong{color:var(--bone)}
+.step__picked{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;color:var(--mint);margin:0}
+.step__sum{
+  font-family:var(--display);font-weight:700;font-size:1.7rem;
+  color:var(--brass-bright);margin:0 0 12px;
+}
+
+/* ---------- claim form ---------- */
+
+.claim__row{display:flex;gap:14px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;flex:1 1 200px;margin-bottom:12px}
+.field input{background:var(--void-2);border:1px solid var(--line);border-radius:var(--radius);color:var(--bone);font-family:var(--body);font-size:1rem;padding:11px 13px}
+.field input::placeholder{color:rgba(242,237,225,.32)}
+.field input:focus{border-color:var(--brass-bright)}
+.claim__hint{margin:0;font-size:.9rem;color:rgba(242,237,225,.6)}
+.check{display:flex;align-items:center;gap:10px;font-size:.9rem;margin:6px 0 4px}
+.check input{width:18px;height:18px;accent-color:var(--brass-bright)}
+
+/* ---------- item pool picker ---------- */
+
+.pool{border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:4px 0 16px}
+.pool__top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.pool__label{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,237,225,.6)}
+.pool__count{font-family:var(--mono);font-size:.7rem;color:var(--brass-bright)}
+.pool__group{margin-bottom:12px}
+.pool__grouptop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
+.pool__groupname{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1rem;letter-spacing:.04em}
+.pool__all{
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  background:none;border:none;color:rgba(242,237,225,.55);cursor:pointer;padding:2px 4px;
+}
+.pool__row{display:flex;gap:7px;flex-wrap:wrap}
+.pool__btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  background:transparent;border:2px solid rgba(242,237,225,.2);border-radius:var(--radius);
+  padding:6px 8px;color:rgba(242,237,225,.45);
+  font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.pool__note{font-size:.76rem;color:rgba(242,237,225,.45);margin:4px 0 0}
+
+/* ---------- buttons ---------- */
+
+.solid-btn{
+  font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  font-size:1.05rem;padding:11px 22px;border:none;border-radius:var(--radius);
+  background:var(--brass-bright);color:#1B1408;cursor:pointer;
+}
+
+/* ---------- roster ---------- */
+
+.roster__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.roster__item{border-top:1px solid var(--line);padding-top:10px;display:flex;gap:10px;align-items:flex-start}
+.roster__fig{width:26px;height:35px;image-rendering:pixelated;flex:0 0 auto;margin-top:2px}
+.roster__body{flex:1 1 auto;min-width:0}
+.roster__top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.roster__name{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.15rem;letter-spacing:.02em}
+.roster__odds{font-family:var(--mono);font-size:.74rem;color:var(--brass-bright)}
+.roster__bar{height:5px;background:var(--void-2);border-radius:99px;margin-top:6px;overflow:hidden}
+.roster__bar i{display:block;height:100%;background:var(--brass)}
+.roster__stakes{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(242,237,225,.5);margin-top:4px;display:block}
+
+/* ---------- ledger ---------- */
+
+.ledger__table{width:100%;min-width:520px;border-collapse:collapse;font-size:.88rem}
+.ledger__table th{text-align:left;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,237,225,.5);font-weight:400;padding:0 12px 8px 0;border-bottom:1px solid var(--line)}
+.ledger__table td{padding:11px 12px 11px 0;border-bottom:1px solid rgba(242,237,225,.08);vertical-align:top}
+.ledger__table .num{text-align:right}
+.ledger__table td.num{text-align:right;font-family:var(--mono)}
+.ledger__win{color:var(--mint);font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.05rem}
+.ledger__proof{font-family:var(--mono);font-size:.68rem;color:rgba(242,237,225,.45);word-break:break-all}
+.ledger__hash + .ledger__hash{margin-top:6px}
+.ledger__hash b{display:block;font-weight:400;color:rgba(242,237,225,.38);letter-spacing:.1em;text-transform:uppercase;font-size:.9em}
+.ledger__losers{display:block;font-size:.74rem;color:rgba(242,237,225,.42);margin-top:2px}
+/* Every past fight is watchable, so the control is a column of its own rather
+   than a click target hidden somewhere in the row. */
+.ledger__replay{white-space:nowrap}
+.ledger__table td:last-child{vertical-align:middle}
+.footer p{margin:0 0 6px;max-width:70ch}
+.footer__label{font-size:1.2em;font-weight:600;color:var(--bone)}
+.footer__call{
+  font-size:1.2em;font-weight:600;color:var(--rose);
+  margin-top:12px;max-width:70ch;
+}
+
+/* ---------- drawer ---------- */
+
+.drawer{position:fixed;inset:0;z-index:70;background:rgba(5,5,5,.7);display:flex;justify-content:flex-end}
+/* ---- The operator panel -------------------------------------------------
+   Was a fixed 420px, which was reasonable at a 16px root and is a slot at 32px
+   — the pre-flight table alone needs more than that. It is now half the
+   window, floored at 26rem so it never collapses to a sliver and capped at
+   100% so a phone still gets the full width.
+
+   Half a window is far too wide for one column of form fields, so the blocks
+   flow into as many 18rem columns as fit. auto-fit means that decision makes
+   itself: one column on a laptop, two or three on the 4K panel, with no
+   breakpoint to maintain. */
+.drawer__panel{
+  width:min(100%, max(26rem, 50vw));
+  height:100%;overflow-y:auto;background:var(--void-2);
+  border-left:1px solid var(--line);padding:22px var(--gap) 60px;
+}
+
+/* Multi-column rather than a grid. A grid aligns rows, so one tall card (This
+   game, which carries the whole stats table) leaves a matching hole beside it;
+   columns pack continuously and the panel has no dead space. auto-fit is
+   implicit here — `columns: 18rem` means "as many 18rem columns as fit", which
+   is one on a laptop and two or three on the 4K panel, with no breakpoint. */
+.drawer__blocks{
+  columns:18rem;
+  column-gap:clamp(16px,2vw,32px);
+}
+/* A card split down the middle of a column break is unreadable, and the
+   destructive block gets a full row of its own so it is never half-hidden
+   beside something harmless. */
+.drawer__block{break-inside:avoid}
+#newGameBlock{column-span:all}
+.drawer__top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.drawer__top h2{font-family:var(--display);text-transform:uppercase;font-size:1.6rem;margin:0}
+/* Cards rather than top-ruled sections. In a single column a rule is enough;
+   in two, blocks of different heights leave rules floating at unrelated
+   depths and the panel reads as broken. A box is height-independent. */
+.drawer__block{
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:clamp(12px,1.2vw,20px);
+  background:rgba(242,237,225,.015);
+}
+.drawer__block h3{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-bright);margin:0 0 12px;font-weight:400}
+.drawer__note code{font-family:var(--mono);color:var(--brass-bright)}
+.kv{font-family:var(--mono);font-size:.8rem;color:rgba(242,237,225,.7);margin-bottom:14px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(242,237,225,.08)}
+
+/* Frozen settings — same shape as .kv, dimmed so they read as facts rather
+   than fields waiting to be filled in. */
+.kv--muted{color:rgba(242,237,225,.42)}
+.kv--muted div{border-bottom-style:dashed}
+
+/* ---------- toast ---------- */
+
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  background:var(--bone);color:var(--on-bone);padding:12px 18px;border-radius:var(--radius);
+  z-index:80;font-size:.9rem;max-width:min(520px,92vw);box-shadow:0 10px 0 -4px rgba(0,0,0,.4);
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}

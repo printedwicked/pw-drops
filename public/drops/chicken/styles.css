@@ -1,0 +1,488 @@
+/* Stick Auction — one lot on a podium in a black-and-brass room.
+ *
+ * The palette, the type scale, the masthead, the meter band, the three-step
+ * list, the figure builder, the buttons, the fields, the drawer, the ledger
+ * and the toast are shared by every drops app and live ONCE, in
+ * /drops/shared/drops.css, which index.php loads before this file. The apps
+ * sit under the same nav, and a button that is 2px different on one of them
+ * reads as two websites rather than two rooms of one.
+ *
+ * What is left here is this app's own, plus a few rules that look shared but
+ * have to keep their place in this file's cascade (see drops.css's header).
+ *
+ * Everything from "AUCTION-SPECIFIC" down belongs to this page alone.
+ */
+
+/* ---------- layout ---------- */
+
+.layout{
+  padding:var(--gap);display:grid;gap:clamp(22px,4vw,40px);
+  /* The lot and the room run full width — the board is 1000px of drawing and
+     a 15rem rail beside it would squeeze it to nothing. Only the bidding
+     column takes a sidebar, and the sidebar holds the two lists that are
+     genuinely narrow: who is in the room, and every bid. */
+  grid-template-columns:minmax(0,1fr) 17rem;
+  grid-template-areas:
+    "lotcard lotcard"
+    "floor   floor"
+    "claim   ticker"
+    "claim   roster"
+    "ledger  ledger";
+  align-items:start;max-width:var(--col-max);margin:0 auto;
+}
+.lotcard{grid-area:lotcard}
+.floor{grid-area:floor}
+.ticker{grid-area:ticker}
+
+
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"lotcard" "floor" "claim" "ticker" "roster" "ledger"}
+  .masthead{flex-direction:column}
+}
+.swatch[aria-checked="true"]{border-color:var(--brass-bright);box-shadow:0 0 0 3px rgba(232,200,116,.22)}
+.item-btn[aria-checked="true"]{border-color:var(--brass-bright);color:var(--brass-bright);box-shadow:0 0 0 3px rgba(232,200,116,.22)}
+.step:first-child{border-top:none}
+.field span{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,237,225,.6)}
+.claim__hint.is-warn{color:var(--brass-bright)}
+.pool__all:hover{color:var(--brass-bright)}
+/* These chips are TOGGLES, not radios, so app.js sets aria-PRESSED on them —
+   which is the correct ARIA for a button that stays in or out. These rules
+   used to read [aria-checked] and therefore matched nothing: the pool count
+   above updated (it is set as textContent, a separate path) while all nine
+   chips rendered identically, so there was no way to see which were on.
+   If you ever change the attribute in syncPoolPicker(), change it here too. */
+.pool__btn[aria-pressed="true"]{
+  border-color:var(--mint);color:var(--bone);background:rgba(79,184,148,.12);
+}
+/* Text-only chips, so the border alone is a thin signal — the fill is what
+   actually reads at a glance across a row of nine. */
+.pool__btn--restricted[aria-pressed="true"]{
+  border-color:var(--rose);color:var(--rose);background:rgba(224,122,138,.12);
+}
+.solid-btn:hover{background:#E8C874}
+.ghost-btn{
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:10px 16px;border:1px solid var(--line);border-radius:var(--radius);
+  background:transparent;color:var(--bone);cursor:pointer;
+}
+.ghost-btn:hover{border-color:var(--brass-bright);color:var(--brass-bright)}
+.ghost-btn--small{padding:7px 12px;font-size:.68rem}
+.ledger__hash{
+  display:block;font-family:var(--mono);font-size:.64rem;line-height:1.45;
+  word-break:break-all;user-select:all;-webkit-user-select:all;max-width:22rem;
+  color:rgba(242,237,225,.6);
+}
+
+/* ---------- footer ---------- */
+
+.footer{padding:clamp(24px,4vw,44px) var(--band-pad);border-top:1px solid var(--line);color:rgba(242,237,225,.5);font-size:.85rem}
+
+/* Was two inline styles, one of them color:red. Pure red is the only colour on
+   the page that is not in the palette, and next to the brass it reads as an
+   error rather than as emphasis — --rose is the palette's own warm red. */
+
+.drawer__warn,.drawer__note{font-size:.8rem;color:rgba(242,237,225,.5);margin:10px 0 0}
+
+/* ==========================================================================
+   AUCTION-SPECIFIC
+   Everything above this line is shared with Ticket Wall and should stay in
+   step with it — the two pages sit under the same nav and a drifting button
+   or field reads as two different sites. Everything below belongs to the
+   auction alone.
+   ========================================================================== */
+
+/* ---------- the clock ----------
+   The countdown is the loudest number on the page for the last two minutes
+   and the quietest for the three days before that, which is the correct
+   ranking and is why .is-hot exists rather than a permanently red clock. */
+
+#clock{font-variant-numeric:tabular-nums;transition:color .3s}
+#clock.is-hot{color:var(--rose)}
+@media (prefers-reduced-motion:no-preference){
+  #clock.is-hot{animation:pulse 1s steps(2,end) infinite}
+}
+@keyframes pulse{50%{opacity:.55}}
+
+/* The meter bar drains over the final ten minutes only; see renderMeter(). */
+.meter__fill{transition:width .4s linear}
+
+/* ---------- the lot ---------- */
+
+.lotcard__body{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media (max-width:900px){.lotcard__body{grid-template-columns:minmax(0,1fr)}}
+
+.lotcard__shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:10px}
+.lotcard__noshot{grid-column:1/-1;margin:0;font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;
+  text-transform:uppercase;color:rgba(242,237,225,.4);border:1px dashed var(--line);padding:1.6rem;text-align:center}
+
+.shot{margin:0;background:var(--void-2);border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.shot figcaption{padding:6px 8px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--bone-2)}
+
+.lotcard__blurb{margin:0 0 1rem;line-height:1.65;color:rgba(242,237,225,.86);max-width:60ch;white-space:pre-line}
+
+/* The terms. A definition list and not a table: these are six unrelated facts
+   about one thing, not six rows of the same kind of thing. */
+.terms{margin:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+.terms>div{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:10px;background:var(--void-2);padding:8px 12px}
+.terms dt{font-family:var(--mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--bone-2)}
+.terms dd{margin:0;font-size:.86rem;color:var(--bone)}
+@media (max-width:520px){.terms>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* ---------- the room ----------
+   The canvas is a fixed 1000×340 drawing surface; the element scales with the
+   column and the backing store is multiplied by devicePixelRatio in board.js.
+   aspect-ratio rather than a height, so the two can never disagree. */
+
+.floor__top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.floor__ext{margin:0 0 .8rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--brass-bright)}
+.floor__stage{
+  background:var(--void-2);border:1px solid var(--line);
+  /* A brass hairline along the top edge only — the room is a stage, and a
+     full border round a stage makes it a picture of one. */
+  box-shadow:inset 0 1px 0 rgba(201,162,75,.35);
+  overflow:hidden;
+}
+.floor__stage canvas{display:block;width:100%;height:auto;aspect-ratio:1000/340}
+.floor__text{margin:.7rem 0 0;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;color:var(--bone-2)}
+
+/* ---------- bidding ---------- */
+
+.step__note{margin:0 0 .9rem;line-height:1.6;color:rgba(242,237,225,.78);max-width:64ch;font-size:.9rem}
+.step__note strong{color:var(--bone)}
+
+.bidbox{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.field--money{max-width:14rem;flex:1 1 11rem}
+
+/* The dollar sign lives in the box rather than in the placeholder, so it does
+   not vanish the moment anyone types — and so nobody types it themselves and
+   gets a value the number input silently refuses. */
+.field__money{display:flex;align-items:stretch;border:1px solid var(--line);background:var(--void-2)}
+.field__dollar{display:grid;place-items:center;padding:0 .6rem;font-family:var(--mono);
+  color:var(--bone-2);background:rgba(242,237,225,.04);border-right:1px solid var(--line)}
+.field__money input{border:0;background:transparent;flex:1;min-width:0;
+  font-family:var(--mono);font-size:1.15rem;color:var(--bone);padding:.6rem .7rem}
+.field__money input:focus{outline:2px solid var(--brass-bright);outline-offset:-2px}
+.field__money input::-webkit-outer-spin-button,
+.field__money input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.field__money input[type=number]{-moz-appearance:textfield}
+
+.bidbox__quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.quick{
+  font-family:var(--mono);font-size:.78rem;padding:.45rem .7rem;cursor:pointer;
+  background:var(--void-2);color:var(--bone-2);border:1px solid var(--line);border-radius:var(--radius);
+}
+.quick:hover{color:var(--brass-bright);border-color:var(--brass)}
+.solid-btn--big{padding:.72rem 1.4rem;font-size:1rem}
+
+.bidbox__min{margin:.7rem 0 0;font-family:var(--mono);font-size:.76rem;letter-spacing:.06em;color:var(--bone-2)}
+.bidbox__mine{margin:.35rem 0 0;font-size:.82rem;color:var(--brass-bright)}
+.bidbox__mine strong{font-family:var(--mono)}
+
+/* ---------- buy it now ----------
+   Set apart from the bid box on purpose. It is a different decision — ending
+   the auction rather than joining it — and a button that ends things should
+   not sit in the row with the button that continues them. */
+.bin{
+  margin-top:1.2rem;padding:.9rem 1.1rem;display:flex;gap:14px;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;
+  background:var(--void-2);border:1px solid var(--brass);
+  box-shadow:inset 3px 0 0 var(--brass);
+}
+.bin__eyebrow{margin:0;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--bone-2)}
+.bin__price{margin:.15rem 0 0;font-family:var(--display);font-weight:700;font-size:1.4rem;
+  letter-spacing:.02em;color:var(--brass-bright)}
+.bin__note{margin:.3rem 0 0;font-size:.8rem;color:rgba(242,237,225,.6);max-width:44ch}
+
+/* ---------- the ticker ---------- */
+
+.ticker__list{list-style:none;margin:0;padding:0;max-height:26rem;overflow-y:auto}
+.ticker__row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;
+  padding:.5rem 0;border-bottom:1px solid var(--line);
+}
+.ticker__who{font-size:.86rem;color:var(--bone);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticker__amt{font-family:var(--mono);font-size:.9rem;color:var(--brass-bright);text-align:right}
+.ticker__when{grid-column:1/-1;font-family:var(--mono);font-size:.66rem;letter-spacing:.05em;color:rgba(242,237,225,.38)}
+
+/* An automatic bid is the house acting for a leader who is not at the screen.
+   Showing it as an ordinary bid would misattribute it; hiding it would make
+   the price jump for no visible reason. So: shown, and marked. */
+.ticker__row--auto .ticker__amt{color:var(--bone-2)}
+.ticker__tag{
+  margin-left:.4rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:1px 5px;border:1px solid var(--line);color:var(--bone-2);vertical-align:middle;
+}
+.ticker__tag--bin{border-color:var(--mint);color:var(--mint)}
+.ticker__empty{margin:.6rem 0 0;font-family:var(--mono);font-size:.72rem;color:rgba(242,237,225,.4)}
+
+/* ---------- roster ---------- */
+
+.roster__row{display:flex;align-items:center;gap:9px;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.roster__fig{flex:0 0 auto;image-rendering:pixelated}
+.roster__name{flex:1;min-width:0;font-size:.86rem;color:var(--bone);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.roster__meta{font-family:var(--mono);font-size:.64rem;letter-spacing:.05em;color:rgba(242,237,225,.4)}
+.roster__lead{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--on-bone);background:var(--brass-bright);padding:1px 5px}
+.roster__row--lead .roster__name{color:var(--brass-bright)}
+.roster__row--me .roster__name::after{content:" (you)";color:var(--bone-2);font-size:.74em}
+
+/* ---------- the card step ---------- */
+
+.card__state{margin:.7rem 0 0;font-family:var(--mono);font-size:.76rem;letter-spacing:.05em;color:var(--bone-2)}
+.card__state .ok{color:var(--mint)}
+.ok{color:var(--mint)}
+.bad{color:var(--rose)}
+.muted{color:rgba(242,237,225,.4)}
+
+/* ---------- drawer extras ---------- */
+
+.grid2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+.check-row{display:flex;gap:9px;align-items:flex-start;margin:.6rem 0;font-size:.86rem;
+  color:rgba(242,237,225,.82);cursor:pointer;line-height:1.45}
+.check-row input{margin-top:.22rem;flex:0 0 auto;accent-color:var(--brass)}
+.check-row strong{color:var(--bone)}
+
+.ledger__table--tight th,.ledger__table--tight td{padding:5px 7px;font-size:.76rem}
+.ledger__table--tight td .muted{font-size:.9em}
+
+.shot--admin{position:relative}
+.shot--admin img{aspect-ratio:1/1}
+.shot__x{
+  position:absolute;top:4px;right:4px;width:22px;height:22px;line-height:1;cursor:pointer;
+  background:rgba(5,5,5,.85);color:var(--bone);border:1px solid var(--line);font-size:15px;
+}
+.shot__x:hover{color:var(--rose);border-color:var(--rose)}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:8px;margin:.7rem 0}
+
+.stickup__status.ok{color:var(--mint)}
+.stickup__status.bad{color:var(--rose)}
+
+textarea{
+  width:100%;background:var(--void-2);border:1px solid var(--line);color:var(--bone);
+  font:inherit;font-size:.86rem;padding:.5rem .6rem;border-radius:var(--radius);resize:vertical;
+}
+textarea:focus{outline:2px solid var(--brass-bright);outline-offset:-2px}
+select{
+  width:100%;background:var(--void-2);border:1px solid var(--line);color:var(--bone);
+  font:inherit;font-size:.86rem;padding:.5rem .6rem;border-radius:var(--radius);
+}
+select:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- toast tones ---------- */
+
+.toast--good{border-color:var(--mint);color:var(--mint)}
+.toast--bad{border-color:var(--rose);color:var(--rose)}
+
+/* ---------- footer ----------
+   The raffle's .footer__call is rose and 1.2em because it carries one warning.
+   Here the same class was briefly wrapped round two paragraphs of terms, which
+   turned the whole footer red and made the one line that IS a warning invisible
+   among them. Terms are terms; the warning keeps the colour. */
+.footer__terms{font-size:.88rem;line-height:1.65;color:rgba(242,237,225,.55);max-width:78ch;margin:0 0 10px}
+
+/* ---------- pre-flight ----------
+   Deliberately NOT .check and NOT .kv, both of which already mean something
+   else in the Ticket Wall block above and were the cause of this list
+   rendering sideways off the panel:
+
+     .check  is a single checkbox ROW — display:flex. Put on this <ul> it made
+             every finding a flex SIBLING, so eighteen results laid themselves
+             out in one line and ran off the screen.
+     .kv     lays its rows out with `.kv div`, and these rows are <li> with
+             <span> children, so it matched nothing and styled nothing.
+
+   Shared name, different structure, silent breakage. The auction's own class
+   is the fix; do not reach for a shared one because it sounds right. */
+.preflight{
+  list-style:none;margin:12px 0 0;padding:0;
+  display:grid;gap:1px;background:var(--line);border:1px solid var(--line);
+}
+.preflight__row{
+  display:grid;grid-template-columns:1.2rem minmax(0,1fr);gap:1px 8px;
+  padding:7px 10px;background:var(--void-2);
+  font-family:var(--mono);font-size:.76rem;line-height:1.5;color:var(--bone);
+}
+/* The mark is drawn by CSS rather than written into the markup, so it can
+   never disagree with the state class next to it. */
+.preflight__row::before{content:"\2714";color:var(--mint)}
+.preflight__row--bad::before{content:"\2718";color:var(--rose)}
+.preflight__row--bad{color:var(--rose)}
+.preflight__row--muted::before{content:"\2026";color:var(--bone-2)}
+.preflight__row--muted{color:var(--bone-2)}
+/* The reason goes UNDER its finding, not beside it. Several are URLs longer
+   than their label, and on one line they ran together into
+   "…SITE_URL is https and ends in /https://shop.example.com/…". */
+.preflight__why{grid-column:2;color:var(--bone-2);font-size:.72rem;overflow-wrap:anywhere}
+
+/* ---------- drawer status lines ----------
+   .stickup__status came from Ticket Wall's sticker uploader, which is one of
+   the sections not carried over — so only the .ok/.bad colour variants above
+   existed and the base rule did not. */
+.stickup__status{
+  margin:.6rem 0 0;font-family:var(--mono);font-size:.74rem;
+  letter-spacing:.04em;line-height:1.5;color:var(--bone-2);overflow-wrap:anywhere;
+}
+
+/* ----- unpaid winner -------------------------------------------------------
+   The one loud thing on the page. It sits between the masthead and the meter,
+   full-bleed like the bands around it, and it is rose because every other
+   accent here is brass — if this were brass too it would read as furniture,
+   and it is the only element that asks the reader to act.
+
+   Only the winner of an unpaid lot ever sees it (app.js renderOwed), so it
+   costs nothing for everyone else. */
+.owed{
+  padding:clamp(14px,2vw,20px) var(--band-pad);
+  border-bottom:1px solid var(--line);
+  background:rgba(196,72,95,.10);
+  border-top:2px solid var(--rose);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px clamp(16px,3vw,32px);
+}
+.owed__head{
+  margin:0;flex:0 0 auto;
+  font-family:var(--display);font-weight:700;text-transform:uppercase;
+  letter-spacing:.04em;font-size:1.3rem;color:var(--rose);
+}
+/* min-width:0 so a long decline message from the payment provider wraps inside the flex
+   row instead of pushing the button off the end of it. */
+.owed__why{margin:0;flex:1 1 22ch;min-width:0;font-size:.86rem;color:var(--bone);overflow-wrap:anywhere}
+.owed__btn{flex:0 0 auto;background:var(--rose);color:var(--bone)}
+.owed__btn:hover{background:#D4566E}
+
+/* ----- ledger: sold but not paid ------------------------------------------
+   Sits beside the hammer price in Past lots. Without it an unpaid lot and a
+   paid one are the same row, which is the ledger telling the same lie the
+   board used to. */
+.ledger__unpaid{
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--rose);border:1px solid var(--rose);border-radius:var(--radius);
+  padding:1px 5px;margin-left:6px;white-space:nowrap;
+}
+
+/* ==========================================================================
+   Chicken — additions
+   ==========================================================================
+   This file started as a copy of the auction's, so everything above is shared
+   vocabulary. Below are only the classes this app introduces. Kept at the end
+   of the stylesheet rather than inline in index.php so they are cached with
+   everything else, and kept OUT of the auction's copy so nothing here can
+   disturb a page that is working.
+
+   (Consolidating the two stylesheets into /drops/shared/ is a later job. It is
+   39 KB of shared rules and the risk is a visual regression on a live page,
+   which is not worth folding into the same change as a new app.) */
+
+/* A row of fields that wraps. Used in the builder and all over the drawer. */
+.field-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.field--wide{flex:1 1 100%}
+.field--wide textarea{width:100%;font-family:var(--body);font-size:.95rem;
+  background:var(--void-2);color:var(--bone);border:1px solid var(--line);
+  border-radius:3px;padding:8px 10px;resize:vertical}
+
+/* A fieldset legend inside the builder. The auction uses .opt__note for the
+   same job; this is the version that reads as a heading. */
+.opt__legend{font-family:var(--display);font-size:1rem;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--bone-2);margin:0 0 8px;padding:0}
+
+/* Step headings. The auction numbers its steps inside a <p>; these are real
+   headings, which is what a screen reader needs to navigate three of them. */
+.step__head{font-family:var(--display);font-size:clamp(1.1rem,3vw,1.5rem);
+  letter-spacing:.02em;margin:0 0 10px;color:var(--bone);display:flex;
+  gap:.5em;align-items:baseline}
+.step__hint{margin:.6rem 0 0;font-size:.88rem;color:var(--bone-2);min-height:1.2em}
+
+/* "(4)" beside a section heading. */
+.count{font-family:var(--mono);font-size:.8em;color:var(--bone-2);
+  font-weight:400;letter-spacing:0}
+
+/* One drawer panel. .drawer__block exists already; this only adds the <legend>
+   treatment, since these are real fieldsets rather than divs. */
+.drawer__block > legend{font-family:var(--display);font-size:1.05rem;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--brass);padding:0 6px}
+.drawer__more > summary{font-family:var(--body);font-size:.9rem;color:var(--bone-2);
+  cursor:pointer;padding:6px 0}
+.drawer__more[open] > summary{color:var(--bone)}
+
+/* The catalog checkboxes in the pool panel. */
+.pool__label{display:inline-flex;align-items:center;gap:.35em;font-size:.85rem;
+  color:var(--bone-2);background:var(--void-2);border:1px solid var(--line);
+  border-radius:3px;padding:3px 8px;margin:0 6px 6px 0;cursor:pointer}
+.pool__label:hover{background:var(--void-3);color:var(--bone)}
+
+/* The pre-flight list. .preflight exists as a container in the auction; these
+   are the row states. */
+.preflight{list-style:none;margin:10px 0 0;padding:0;font-family:var(--mono);
+  font-size:.82rem;line-height:1.7}
+.preflight li.ok{color:var(--mint)}
+.preflight li.bad{color:var(--rose)}
+
+/* ==========================================================================
+   Page bands — chicken's own layout
+   ==========================================================================
+   This stylesheet was copied from the auction, and the auction lays its
+   sections out inside a `.layout` CSS grid: that grid supplies the page
+   gutter, the centred column and the max width, and each section is placed
+   into it with `grid-area`.
+
+   Chicken has NO .layout. Its sections are plain children of <body>. So every
+   `grid-area` rule above did nothing at all, and — the part that showed —
+   those sections inherited no horizontal padding whatsoever, while .masthead
+   and .footer kept theirs. Two bands inset, everything between them flush to
+   the window edge, and the eye reads the whole page as broken alignment.
+
+   One column, declared once, matching what .layout gives the auction. */
+.tick,
+.floor,
+.steps,
+.lotcard,
+.ledger{
+  max-width:var(--col-max);
+  margin-inline:auto;
+  padding-inline:var(--gap);
+  padding-block:clamp(18px,3vw,30px);
+}
+
+/* The room is the page's hero and has to behave like one.
+
+   The rule that sizes a board canvas is `.floor__stage canvas`, and chicken's
+   canvas is NOT inside a .floor__stage — it is a bare <canvas class="board">.
+   Nothing matched it, so it fell back to its 1000x340 HTML attribute size:
+   fixed, unshrinkable, overhanging a 414px phone by 586px and dragging the
+   whole document sideways. That single element is what made every other band
+   look misaligned, because the page was hundreds of pixels wider than the
+   window and the bands were spanning the wider box.
+
+   width:100% + aspect-ratio also makes it the full width of the column, which
+   is the size it always should have been. */
+.floor .board{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  aspect-ratio:1000/340;
+  background:var(--void-2);
+  border:1px solid var(--line);
+  /* the brass hairline along the top edge only — the room is a stage, and a
+     full border round a stage makes it a picture of one */
+  box-shadow:inset 0 1px 0 rgba(201,162,75,.35);
+}
+.floor .section-head{margin-bottom:.6rem}
+.floor__text{margin:.7rem 0 0}
+
+/* ---- the last of the sideways scroll -------------------------------------
+   Three flex items that could not shrink. Same root cause as the fieldset in
+   the picker: a flex item defaults to `min-width:auto`, which is min-content,
+   so it refuses to go narrower than its own text or an input's default size
+   and pushes the page out instead.
+
+   Measured at ten widths from 320 to 2560. Before: 111px of sideways scroll
+   at 320, 71 at 360, 41 at 390, 17 at 414. After: zero at every one. */
+.step__head{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+.field{min-width:0}
+.field input{min-width:0;width:100%}

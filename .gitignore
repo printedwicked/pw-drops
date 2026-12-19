@@ -1,0 +1,12 @@
+# secrets and local state: every machine's config.php (copy config.sample.php)
+public/drops/*/config.php
+# a machine that is not announced yet (includes/drops/hidden.php)
+public/drops/*/.hidden
+# uploads: lot photographs and video, prize and sticker art, created by each api.php
+public/drops/auction/lot/*/
+public/drops/chicken/shot/*
+public/drops/lastcall/shot/*
+public/drops/wall/shot/*
+!public/drops/*/shot/index.html
+public/drops/raffle/stickers/*/
+public/drops/raffle/prizes/*/

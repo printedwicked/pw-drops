@@ -1,0 +1,38 @@
+# /drops/shared/ — the one copy of the front-end code every drop uses.
+# ------------------------------------------------------------------
+# figures.js draws the stick figures (134 pieces, 32 ready-made characters) and
+# board.js draws the room they stand in. Both are read by every app under
+# /drops/, and both used to exist once per app. Two copies had already drifted;
+# five would have been a standing bug.
+#
+# Nothing here is dynamic, so nothing here should ever execute. The rule below
+# is a whitelist rather than a blacklist of extensions: a new file type added to
+# this directory by accident is then inert by default instead of live by default.
+
+Options -Indexes
+
+<FilesMatch ".*">
+    Require all denied
+</FilesMatch>
+<FilesMatch "\.(?i:js|css|svg|png|webp|woff2?)$">
+    Require all granted
+</FilesMatch>
+
+# Belt and braces: even if the whitelist above is edited wrongly one day, a
+# script file in here must not be handed to an interpreter.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule \.(?i:php[0-9]?|phtml|phar|cgi|pl|py|sh)$ - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Cache hard — every reference to these files is ?v=filemtime, so a change
+# busts its own cache and a long max-age costs nothing.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType text/css "access plus 30 days"
+</IfModule>

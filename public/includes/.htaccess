@@ -1,0 +1,3 @@
+# /includes/ is PHP that pages require() off the filesystem. Nothing in here is
+# a page, so Apache must never serve any of it directly.
+Require all denied
